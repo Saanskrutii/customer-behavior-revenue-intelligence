@@ -21,7 +21,6 @@ def get_spark_session(
     """
     if is_databricks():
         spark = SparkSession.builder.appName(app_name).getOrCreate()
-        spark.sparkContext.setLogLevel("WARN")
         return spark
 
     from delta import configure_spark_with_delta_pip
