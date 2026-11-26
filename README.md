@@ -62,7 +62,6 @@ This project analyzes customer transaction data to understand purchasing behavio
 
 ## 🚀 Databricks & PySpark ETL Pipeline Extension
 
-The project has been extended with a modular **Databricks, PySpark, SQL, and Delta Lake** ETL pipeline under [`databricks_etl/`](databricks_etl/README.md) while keeping all original notebooks, datasets, and the Tableau workbook intact.
 
 ### Architecture & Pipeline Stages
 1. **Extract (`databricks_etl/src/extract.py`)**: Reads `final_transactions.csv` into PySpark using an explicit `StructType` schema and profiles missing values, duplicates, value ranges, and date bounds (`4,410` rows extracted, `0` nulls, `0` duplicates).
