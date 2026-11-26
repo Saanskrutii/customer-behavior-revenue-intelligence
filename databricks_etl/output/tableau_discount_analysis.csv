@@ -1,0 +1,3 @@
+discount_applied,discount_label,total_transactions,unique_customers,total_revenue,avg_order_value
+0,No Discount,2288,175,158110.65,69.1
+1,Discount Applied,2122,175,137772.97,64.93

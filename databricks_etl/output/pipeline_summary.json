@@ -1,0 +1,207 @@
+{
+  "extract": {
+    "row_count": 4410,
+    "column_count": 9,
+    "columns": [
+      "transaction_id",
+      "customer_id",
+      "amount",
+      "discount_applied",
+      "rating",
+      "membership_type",
+      "city",
+      "days_since_last_purchase",
+      "purchase_date"
+    ],
+    "dtypes": {
+      "transaction_id": "int",
+      "customer_id": "int",
+      "amount": "double",
+      "discount_applied": "int",
+      "rating": "double",
+      "membership_type": "string",
+      "city": "string",
+      "days_since_last_purchase": "int",
+      "purchase_date": "date"
+    },
+    "null_counts": {
+      "transaction_id": 0,
+      "customer_id": 0,
+      "amount": 0,
+      "discount_applied": 0,
+      "rating": 0,
+      "membership_type": 0,
+      "city": 0,
+      "days_since_last_purchase": 0,
+      "purchase_date": 0
+    },
+    "exact_duplicate_rows": 0,
+    "duplicate_transaction_ids": 0,
+    "zero_amount_rows": 1,
+    "negative_amount_rows": 0,
+    "min_purchase_date": "2026-02-25",
+    "max_purchase_date": "2026-04-25",
+    "source_path": "/Users/sharadgosavi/Downloads/customer-behavior-revenue-intelligence-main/final_transactions.csv",
+    "raw_untyped_row_count": 4410,
+    "schema_validated": true
+  },
+  "transform": {
+    "input_records": 4410,
+    "dropped_null_critical": 0,
+    "dropped_duplicates": 0,
+    "dropped_negative_amounts": 0,
+    "zero_amount_flagged": 1,
+    "output_records": 4410
+  },
+  "load": {
+    "silver_transactions_delta_path": "/Users/sharadgosavi/Downloads/customer-behavior-revenue-intelligence-main/databricks_etl/delta_tables/silver_transactions",
+    "silver_transactions_readback_count": 4410,
+    "silver_transactions_history_versions": 1,
+    "gold_customer_rfm_delta_path": "/Users/sharadgosavi/Downloads/customer-behavior-revenue-intelligence-main/databricks_etl/delta_tables/gold_customer_rfm",
+    "gold_customer_rfm_readback_count": 350,
+    "gold_customer_rfm_history_versions": 1
+  },
+  "clustering": {
+    "k": 3,
+    "seed": 42,
+    "silhouette_score": 0.7463,
+    "clusters": [
+      {
+        "raw_cluster": 1,
+        "segment_name": "High-Value / Loyal",
+        "customer_count": 117,
+        "avg_recency": 0.7,
+        "avg_frequency": 17.62,
+        "avg_monetary": 1311.14,
+        "total_revenue": 153403.86
+      },
+      {
+        "raw_cluster": 0,
+        "segment_name": "Mid-Tier / Regular",
+        "customer_count": 201,
+        "avg_recency": 1.19,
+        "avg_frequency": 10.15,
+        "avg_monetary": 620.97,
+        "total_revenue": 124814.51
+      },
+      {
+        "raw_cluster": 2,
+        "segment_name": "At-Risk / Lower-Spend",
+        "customer_count": 32,
+        "avg_recency": 7.63,
+        "avg_frequency": 9.66,
+        "avg_monetary": 552.04,
+        "total_revenue": 17665.25
+      }
+    ]
+  },
+  "comparison_with_existing": {
+    "customers_compared": 350,
+    "adjusted_rand_index": 0.8841,
+    "best_cluster_id_mapping_pyspark_to_existing": {
+      "0": 0,
+      "1": 1,
+      "2": 2
+    },
+    "matched_customers_after_alignment": 334,
+    "agreement_percentage": 95.43,
+    "existing_cluster_profiles": [
+      {
+        "existing_cluster": 0,
+        "customer_count": 185,
+        "avg_recency": 0.95,
+        "avg_frequency": 10.19,
+        "avg_monetary": 626.66,
+        "total_revenue": 115931.39
+      },
+      {
+        "existing_cluster": 1,
+        "customer_count": 117,
+        "avg_recency": 0.7,
+        "avg_frequency": 17.62,
+        "avg_monetary": 1311.14,
+        "total_revenue": 153403.86
+      },
+      {
+        "existing_cluster": 2,
+        "customer_count": 48,
+        "avg_recency": 6.42,
+        "avg_frequency": 9.65,
+        "avg_monetary": 553.09,
+        "total_revenue": 26548.37
+      }
+    ]
+  },
+  "tableau_exports": {
+    "tableau_transactions_with_cluster.csv": {
+      "path": "/Users/sharadgosavi/Downloads/customer-behavior-revenue-intelligence-main/databricks_etl/output/tableau_transactions_with_cluster.csv",
+      "rows": 4410,
+      "columns": [
+        "transaction_id",
+        "customer_id",
+        "amount",
+        "discount_applied",
+        "rating",
+        "membership_type",
+        "city",
+        "days_since_last_purchase",
+        "purchase_date",
+        "Cluster"
+      ]
+    },
+    "tableau_customer_rfm_segments.csv": {
+      "path": "/Users/sharadgosavi/Downloads/customer-behavior-revenue-intelligence-main/databricks_etl/output/tableau_customer_rfm_segments.csv",
+      "rows": 350,
+      "columns": [
+        "customer_id",
+        "recency",
+        "frequency",
+        "monetary",
+        "avg_order_value",
+        "avg_rating",
+        "discount_usage_rate",
+        "city",
+        "membership_type",
+        "first_purchase_date",
+        "last_purchase_date",
+        "reference_date",
+        "Cluster",
+        "segment_name"
+      ]
+    },
+    "tableau_monthly_revenue.csv": {
+      "path": "/Users/sharadgosavi/Downloads/customer-behavior-revenue-intelligence-main/databricks_etl/output/tableau_monthly_revenue.csv",
+      "rows": 3,
+      "columns": [
+        "purchase_month",
+        "total_transactions",
+        "unique_customers",
+        "total_revenue",
+        "avg_order_value"
+      ]
+    },
+    "tableau_city_revenue.csv": {
+      "path": "/Users/sharadgosavi/Downloads/customer-behavior-revenue-intelligence-main/databricks_etl/output/tableau_city_revenue.csv",
+      "rows": 6,
+      "columns": [
+        "city",
+        "total_transactions",
+        "unique_customers",
+        "total_revenue",
+        "avg_order_value"
+      ]
+    },
+    "tableau_discount_analysis.csv": {
+      "path": "/Users/sharadgosavi/Downloads/customer-behavior-revenue-intelligence-main/databricks_etl/output/tableau_discount_analysis.csv",
+      "rows": 2,
+      "columns": [
+        "discount_applied",
+        "discount_label",
+        "total_transactions",
+        "unique_customers",
+        "total_revenue",
+        "avg_order_value"
+      ]
+    }
+  }
+}

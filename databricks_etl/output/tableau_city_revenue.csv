@@ -1,0 +1,7 @@
+city,total_transactions,unique_customers,total_revenue,avg_order_value
+San Francisco,1160,58,84666.76,72.99
+New York,901,59,68737.1,76.29
+Los Angeles,689,59,47523.97,68.98
+Miami,675,58,40042.6,59.32
+Chicago,546,58,28993.27,53.1
+Houston,439,58,25919.92,59.04
