@@ -46,5 +46,4 @@ def get_spark_session(
         builder = builder.config("spark.sql.warehouse.dir", os.path.abspath(warehouse_dir))
 
     spark = configure_spark_with_delta_pip(builder).getOrCreate()
-    spark.sparkContext.setLogLevel("WARN")
     return spark
