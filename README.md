@@ -123,6 +123,26 @@ The Spark SQL KPI query returned:
 
 *Cluster agreement measures similarity between two clustering implementations after aligning cluster labels. It is not classification accuracy.*
 
+## Databricks Execution Screenshots
+
+The following screenshots show the successful Databricks execution and verification steps.
+
+### PySpark MLlib K-Means clustering
+
+![Databricks PySpark MLlib K-Means results](databricks-kmeans-results.png)
+
+### Spark SQL business analytics
+
+![Databricks Spark SQL analytics results](databricks-sql-analytics.png)
+
+### Unity Catalog Delta tables
+
+![Unity Catalog Silver and Gold Delta tables](unity-catalog-delta-tables.png)
+
+### Unity Catalog Tableau export files
+
+![Unity Catalog Volume containing the five Tableau CSV exports](unity-catalog-tableau-exports.png)
+
 ## ETL Pipeline Implementation
 
 ### 1. Extract
@@ -248,7 +268,10 @@ customer-behavior-revenue-intelligence/
 ├── final_transactions.csv
 ├── final_transactions_with_cluster.csv
 ├── dashboard.png
-└── README.md
+├── databricks-kmeans-results.png
+├── databricks-sql-analytics.png
+├── unity-catalog-delta-tables.png
+└── unity-catalog-tableau-exports.png
 ```
 
 ## Local Setup & Execution
