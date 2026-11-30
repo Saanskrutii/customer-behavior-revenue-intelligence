@@ -1,22 +1,23 @@
 # Customer Behaviour & Revenue Intelligence System
 
-An end-to-end customer analytics and data engineering project that transforms transaction data into actionable business insights using Python, PySpark, Delta Lake, Machine Learning, SQL and Tableau.
+An end-to-end customer analytics and data engineering project that transforms transaction data into actionable business insights using Python, PySpark, Delta Lake, machine learning, SQL and Tableau.
 
 ## Project Overview
 
-This project analyses customer purchasing behaviour, revenue trends and customer segments using transaction-level data. It extends a Python-based analytics project with a modular PySpark ETL pipeline, Delta Lake storage, RFM analysis and K-Means customer segmentation.
+This project analyses customer purchasing behaviour, revenue trends and customer segments using transaction-level data. It combines a modular PySpark ETL pipeline, Delta Lake storage, RFM analysis, K-Means customer segmentation and Tableau-compatible analytical exports.
 
-The pipeline processes transaction records into structured analytical datasets and generates Tableau-compatible exports for business intelligence and visualization.
+The pipeline was executed in **Databricks Free Edition** using Databricks-managed serverless compute. Silver and Gold datasets were persisted as Unity Catalog managed Delta tables, queried with Spark SQL, and exported to a Unity Catalog Volume for downstream Tableau use.
 
 ## Key Highlights
 
 - Processed **4,410 transaction records** across **350 unique customers**.
-- Built an end-to-end ETL pipeline using **PySpark and Delta Lake**.
-- Implemented data quality checks, schema validation and customer-level RFM aggregation.
+- Built and executed an end-to-end ETL pipeline using **PySpark and Delta Lake** in Databricks.
+- Implemented explicit schema validation, data quality profiling, feature engineering and customer-level RFM aggregation.
+- Persisted **Silver (4,410 rows)** and **Gold (350 rows)** as Unity Catalog Delta tables.
 - Applied **PySpark MLlib K-Means** to segment customers into three groups.
 - Achieved a **0.7463 silhouette score** for customer clustering.
-- Obtained **95.43% cluster agreement** with the existing Scikit-learn implementation.
-- Created Spark SQL queries and Tableau-ready analytical datasets.
+- Obtained **95.43% cluster agreement** with the existing Scikit-learn implementation (ARI: **0.8841**).
+- Executed Spark SQL business analytics and generated five Tableau-compatible CSV exports in a Unity Catalog Volume.
 
 ## Technology Stack
 
@@ -24,11 +25,11 @@ The pipeline processes transaction records into structured analytical datasets a
 |---|---|
 | Programming | Python, SQL |
 | Data Processing | Pandas, NumPy, PySpark, Apache Spark |
-| Data Engineering | ETL, Delta Lake, Data Quality Checks |
-| Machine Learning | Scikit-learn, PySpark MLlib, K-Means |
-| Analytics | RFM Analysis, Spark SQL |
+| Data Engineering | ETL, Delta Lake, Unity Catalog, Data Quality Checks |
+| Machine Learning | Scikit-learn, PySpark MLlib, K-Means, StandardScaler |
+| Analytics | RFM Analysis, Spark SQL, Databricks |
 | Visualization | Tableau |
-| Development | Jupyter Notebook, Databricks-compatible Notebook, Git, GitHub |
+| Development | Jupyter Notebook, Databricks Notebooks, Git, GitHub |
 
 ## Project Architecture
 
@@ -45,13 +46,12 @@ The pipeline processes transaction records into structured analytical datasets a
                          v
                 2. TRANSFORM
                   PySpark
-             Data Cleaning & Standardization
-             Feature Engineering
+             Data Cleaning & Feature Engineering
              Customer RFM Aggregation
                          |
                          v
                   3. LOAD
-                 Delta Lake
+             Unity Catalog + Delta Lake
              Silver: Transaction Data
              Gold: Customer RFM Data
                          |
@@ -67,11 +67,61 @@ The pipeline processes transaction records into structured analytical datasets a
                          |
                          v
                  TABLEAU EXPORTS
-              Analytical CSV Datasets
+              Five Analytical CSV Files
+              Unity Catalog Volume
                          |
                          v
                  Tableau Dashboard
 ```
+
+## Databricks Cloud Execution
+
+**Execution status: completed for the ETL, machine learning, Delta Lake, SQL analytics and CSV export stages.** The notebook was run in Databricks Free Edition on serverless compute (Spark 4.2.0).
+
+### Databricks storage objects
+
+| Object | Unity Catalog name / path | Verified records |
+|---|---|---:|
+| Silver Delta table | `workspace.default.silver_transactions` | 4,410 |
+| Gold Delta table | `workspace.default.gold_customer_rfm` | 350 |
+| Tableau export Volume | `/Volumes/workspace/default/customer_behavior_data/tableau_exports/` | 5 CSV files |
+
+Both Delta tables were read back from Unity Catalog and their Delta transaction history was inspected.
+
+### Databricks execution results
+
+| Stage | Validation result |
+|---|---|
+| Raw extraction | 4,410 rows; 9 columns; schema validated |
+| Data quality | 0 null values; 0 exact duplicate rows; 0 duplicate transaction IDs |
+| Transformation | 4,410 output rows; 1 zero-amount transaction flagged |
+| Customer RFM | 350 customer records |
+| PySpark MLlib K-Means | 3 clusters; silhouette score 0.7463 |
+| Scikit-learn comparison | 95.43% aligned cluster agreement; ARI 0.8841 |
+| Delta Lake read-back | Silver: 4,410 rows; Gold: 350 rows |
+| Spark SQL | Executive KPIs and customer segment analytics executed |
+| Tableau exports | All 5 CSV files generated and visible in the Volume |
+
+### Customer and revenue analytics
+
+The Spark SQL KPI query returned:
+
+| Metric | Result |
+|---|---:|
+| Total transactions | 4,410 |
+| Total revenue | 295,883.62 |
+| Average order value | 67.09 |
+| Unique customers | 350 |
+
+### Customer segmentation results
+
+| Segment | Customers | Average recency | Average frequency | Average monetary value | Segment revenue |
+|---|---:|---:|---:|---:|---:|
+| High-Value / Loyal | 117 | 0.70 | 17.62 | 1,311.14 | 153,403.86 |
+| Mid-Tier / Regular | 201 | 1.19 | 10.15 | 620.97 | 124,814.51 |
+| At-Risk / Lower-Spend | 32 | 7.63 | 9.66 | 552.04 | 17,665.25 |
+
+*Cluster agreement measures similarity between two clustering implementations after aligning cluster labels. It is not classification accuracy.*
 
 ## ETL Pipeline Implementation
 
@@ -84,7 +134,7 @@ Implemented in `databricks_etl/src/extract.py`.
 - Profiles missing values, duplicate records, transaction IDs and date ranges.
 - Validates the extracted dataset.
 
-**Validation:** 4,410 records extracted, with zero null values and zero duplicate transaction IDs.
+**Databricks validation:** 4,410 records extracted, with zero null values and zero duplicate transaction IDs.
 
 ### 2. Transform
 
@@ -92,9 +142,9 @@ Implemented in `databricks_etl/src/transform.py`.
 
 - Standardizes column names and data types.
 - Performs data cleaning and duplicate checks.
-- Handles invalid and negative transaction amounts.
+- Flags zero-amount transactions and handles invalid or negative amounts.
 - Creates derived analytical features:
-  - Purchase month
+  - Purchase year, month and day of week
   - Discount category
   - Transaction amount tier
   - High-rating indicator
@@ -104,58 +154,42 @@ Implemented in `databricks_etl/src/transform.py`.
   - Frequency
   - Monetary Value
 
-**Output:** Customer-level RFM dataset containing 350 unique customers.
+**Databricks output:** 4,410 Silver transaction records and 350 customer-level RFM records.
 
-### 3. Load
+### 3. Load — Delta Lake and Unity Catalog
 
-Implemented in `databricks_etl/src/load.py`.
+The Databricks notebook writes the processed datasets as Unity Catalog managed Delta tables:
 
-Uses Delta Lake to persist structured datasets:
-
-| Layer | Dataset | Records |
+| Layer | Table | Records |
 |---|---|---:|
-| Silver | `silver_transactions` | 4,410 |
-| Gold | `gold_customer_rfm` | 350 |
+| Silver | `workspace.default.silver_transactions` | 4,410 |
+| Gold | `workspace.default.gold_customer_rfm` | 350 |
 
-- Writes transformed datasets in Delta format.
-- Reads persisted Delta tables back for validation.
-- Inspects Delta transaction history.
+The notebook reads both tables back, validates their row counts and inspects Delta transaction history.
 
-## Customer Segmentation & Machine Learning
+### 4. Customer Segmentation & Machine Learning
 
 Implemented in `databricks_etl/src/analytics.py`.
 
-Applied a machine learning pipeline using PySpark MLlib:
-
 1. Assembled customer RFM features.
-2. Standardized features using `StandardScaler`.
-3. Applied K-Means clustering with three clusters.
+2. Standardized features using PySpark MLlib `StandardScaler`.
+3. Applied K-Means clustering with three clusters and seed 42.
 4. Evaluated segmentation using the Silhouette Score.
-5. Compared the resulting clusters with the original Scikit-learn implementation.
-
-### Clustering Results
+5. Compared the resulting clusters with the existing Scikit-learn implementation using aligned cluster labels and Adjusted Rand Index.
 
 | Evaluation Metric | Result |
 |---|---:|
-| Customers Segmented | 350 |
-| Number of Clusters | 3 |
-| Silhouette Score | 0.7463 |
-| Cluster Agreement | 95.43% |
+| Customers segmented | 350 |
+| Number of clusters | 3 |
+| Silhouette score | 0.7463 |
+| Aligned cluster agreement | 95.43% |
 | Adjusted Rand Index | 0.8841 |
 
-The three customer groups are:
+### 5. Spark SQL Analytics
 
-- **High-Value / Loyal:** Customers with higher monetary value and purchasing activity.
-- **Mid-Tier / Regular:** Customers with moderate purchasing activity and spending.
-- **At-Risk / Lower-Spend:** Customers with comparatively lower spending and purchasing activity.
+The Databricks notebook executes Spark SQL against the Unity Catalog Silver and Gold tables. The project also includes reusable analytical queries in `databricks_etl/sql/analytics_queries.sql`.
 
-*Note: Cluster agreement measures similarity between two clustering implementations after aligning cluster labels. It is not classification accuracy.*
-
-## SQL Analytics
-
-Implemented in `databricks_etl/sql/analytics_queries.sql`.
-
-Includes analytical queries for:
+Analytics include:
 
 - Executive business KPIs.
 - Monthly revenue trends.
@@ -164,32 +198,25 @@ Includes analytical queries for:
 - Discount impact analysis.
 - Customer segment performance.
 
-## Tableau Dashboard
+## Tableau Dashboard and Exports
 
-The project includes a Tableau dashboard for exploring customer and revenue performance.
+The repository includes the existing Tableau workbook and dashboard preview:
 
 ![Customer Behaviour & Revenue Intelligence Dashboard](dashboard.png)
 
-Dashboard components include:
+The Databricks export stage generated the following five CSV files in the Unity Catalog Volume:
 
-- Total revenue, transaction count and average order value.
-- Monthly revenue trends.
-- City-wise revenue performance.
-- Customer segmentation.
-- Top customer analysis.
-- Discount impact analysis.
+`/Volumes/workspace/default/customer_behavior_data/tableau_exports/`
 
-### Tableau Integration
+| Export | Rows |
+|---|---:|
+| `tableau_transactions_with_cluster.csv` | 4,410 |
+| `tableau_customer_rfm_segments.csv` | 350 |
+| `tableau_monthly_revenue.csv` | 3 |
+| `tableau_city_revenue.csv` | 6 |
+| `tableau_discount_analysis.csv` | 2 |
 
-The ETL pipeline generates five Tableau-compatible CSV datasets:
-
-1. `tableau_transactions_with_cluster.csv`
-2. `tableau_customer_rfm_segments.csv`
-3. `tableau_monthly_revenue.csv`
-4. `tableau_city_revenue.csv`
-5. `tableau_discount_analysis.csv`
-
-These datasets support integration with the existing Tableau workbook.
+The CSV files were verified in the Databricks Volume browser. **A live Tableau connection to these newly generated Databricks exports is a remaining presentation step; the export generation itself is complete.**
 
 ## Project Structure
 
@@ -199,7 +226,6 @@ customer-behavior-revenue-intelligence/
 ├── databricks_etl/
 │   ├── notebooks/
 │   │   └── customer_behavior_etl_databricks.ipynb
-│   │
 │   ├── src/
 │   │   ├── spark_session.py
 │   │   ├── extract.py
@@ -208,13 +234,10 @@ customer-behavior-revenue-intelligence/
 │   │   ├── analytics.py
 │   │   ├── export_tableau.py
 │   │   └── run_pipeline.py
-│   │
 │   ├── sql/
 │   │   └── analytics_queries.sql
-│   │
 │   ├── tests/
 │   │   └── validate_pipeline.py
-│   │
 │   ├── delta_tables/
 │   ├── output/
 │   ├── requirements.txt
@@ -230,7 +253,7 @@ customer-behavior-revenue-intelligence/
 
 ## Local Setup & Execution
 
-The PySpark and Delta Lake pipeline has been tested locally using PySpark 3.5.3, Delta Lake 3.2.1 and Java 17.
+The original modular PySpark and Delta Lake pipeline also supports local execution.
 
 ### Prerequisites
 
@@ -242,41 +265,36 @@ The PySpark and Delta Lake pipeline has been tested locally using PySpark 3.5.3,
 
 ```bash
 git clone https://github.com/Saanskrutii/customer-behavior-revenue-intelligence.git
-
 cd customer-behavior-revenue-intelligence/databricks_etl
 
 python3.11 -m venv .venv
-
 source .venv/bin/activate
-
 pip install -r requirements.txt
 ```
 
-### Run the ETL Pipeline
+### Run the local ETL pipeline
 
 ```bash
 python src/run_pipeline.py --register-sql-tables
 ```
 
-### Run Validation Tests
+### Run validation tests
 
 ```bash
 python tests/validate_pipeline.py
 ```
 
-## Databricks Compatibility & Execution Status
+## Databricks Notebook
 
-The project includes a Databricks-compatible notebook:
+The Databricks notebook is available at:
 
 `databricks_etl/notebooks/customer_behavior_etl_databricks.ipynb`
 
-The notebook is prepared for execution in a Databricks environment. However, cloud workspace execution and deployment have not yet been completed.
-
-**Environment validation:** The ETL implementation and Delta Lake workflows have been tested locally. Databricks cloud execution remains a future step.
+It contains the end-to-end extraction, transformation, RFM, MLlib, Delta Lake, Spark SQL and Tableau export workflow. The cloud execution described above was performed in Databricks Free Edition using the Unity Catalog objects listed in this README.
 
 ## Future Enhancements
 
-- Complete cloud execution using Databricks.
+- Connect the generated CSV exports to the Tableau workbook and validate refreshed dashboard views.
 - Schedule and orchestrate recurring ETL workflows.
 - Extend customer analytics with predictive modelling.
 - Develop customer churn prediction and personalized recommendation capabilities.
@@ -287,4 +305,3 @@ The notebook is prepared for execution in a Databricks environment. However, clo
 **Author:** Sanskruti Gosavi
 
 **GitHub:** [Customer Behaviour & Revenue Intelligence System](https://github.com/Saanskrutii/customer-behavior-revenue-intelligence)
-
